@@ -177,3 +177,72 @@ document.addEventListener('DOMContentLoaded', () => {
             cartOverlay.addEventListener('click', closeCart);
 
             renderCart();
+            /* ===== Checkout ===== */
+  const checkoutOverlay = document.getElementById('checkoutOverlay');
+  const checkoutClose = document.getElementById('checkoutClose');
+  const checkoutSummary = document.getElementById('checkoutSummary');
+  const checkoutForm = document.getElementById('checkoutForm');
+  const checkoutStep = document.getElementById('checkoutStep');
+  const checkoutSuccess = document.getElementById('checkoutSuccess');
+  const successName = document.getElementById('successName');
+  const orderNumberEl = document.getElementById('orderNumber');
+  const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+
+  function renderCheckoutSummary() {
+    let html = '';
+    cart.forEach(item => {
+      html += `<div class="checkout-summary-row"><span>${item.qty}× ${item.name}</span><span>${formatRupiah(item.price * item.qty)}</span></div>`;
+    });
+    html += `<div class="checkout-summary-row total"><span>Total</span><span>${formatRupiah(cartTotal())}</span></div>`;
+    checkoutSummary.innerHTML = html;
+  }
+
+  function openCheckout() {
+    if (cart.length === 0) return;
+    renderCheckoutSummary();
+    checkoutStep.style.display = 'block';
+    checkoutSuccess.classList.remove('show');
+    checkoutOverlay.classList.add('open');
+    closeCart();
+  }
+  function closeCheckout() {
+    checkoutOverlay.classList.remove('open');
+  }
+
+  openCheckoutBtn.addEventListener('click', openCheckout);
+  checkoutClose.addEventListener('click', closeCheckout);
+  checkoutOverlay.addEventListener('click', (e) => {
+    if (e.target === checkoutOverlay) closeCheckout();
+  });
+
+  checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('ckName').value.trim();
+    const orderNum = 'NC-' + Date.now().toString().slice(-6);
+
+    successName.textContent = name;
+    orderNumberEl.textContent = orderNum;
+
+    checkoutStep.style.display = 'none';
+    checkoutSuccess.classList.add('show');
+
+    cart = [];
+    saveCart();
+    renderCart();
+    checkoutForm.reset();
+  });
+
+  closeSuccessBtn.addEventListener('click', closeCheckout);
+
+  /* ===== Form kontak sederhana (tanpa server) ===== */
+  const contactForm = document.getElementById('contactForm');
+  const formStatus = document.getElementById('formStatus');
+
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formStatus.textContent = 'Terima kasih! Pesan Anda telah terkirim.';
+    contactForm.reset();
+    setTimeout(() => { formStatus.textContent = ''; }, 4000);
+  });
+
+});
